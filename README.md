@@ -25,7 +25,7 @@ node tools/profile.mjs fullstack agent --extension pwsh
 | 生物信息学 | `bioinfo` | 科研流程、数据管理、Python、外部资料工具 |
 | 全栈 | `fullstack` | TypeScript、前端、接口与依赖 |
 | Agent 开发 | `agent` | Agent 产品、TypeScript、运行日志 |
-| 游戏 | `game` | 玩法与游戏验证，另按引擎选择语言 |
+| 游戏 | `game` | 新游戏默认使用 Godot + GDScript，已有项目沿用原引擎和脚本语言 |
 
 ## 各层如何协作
 

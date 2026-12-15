@@ -82,7 +82,7 @@
     {
       "name": "game-dev",
       "category": "语言与平台",
-      "description": "开发或调试游戏玩法、输入反馈、角色动画、帧时间或存档兼容时使用。普通页面动效使用 frontend-dev。"
+      "description": "新建 Godot + GDScript 游戏，或开发和调试游戏玩法、输入反馈、角色动画、帧时间与存档兼容时使用。普通页面动效使用 frontend-dev。"
     },
     {
       "name": "git-workflow",
