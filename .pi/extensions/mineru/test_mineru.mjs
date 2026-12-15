@@ -207,6 +207,14 @@ async function main() {
   console.log(`工作目录：${WORK_DIR}`);
   console.log(`模式：${OFFLINE ? "offline（跳过真实接口）" : "full（会真实调用 MinerU）"}\n`);
 
+  if (OFFLINE) {
+    // 配置模块在首次导入时确定候选文件。放置空文件，避免回退到个人配置。
+    for (const name of Object.keys(process.env)) {
+      if (name.startsWith("MINERU_")) delete process.env[name];
+    }
+    process.env.MINERU_ENV_FILE = join(WORK_DIR, ".env");
+    await writeFile(process.env.MINERU_ENV_FILE, "");
+  }
   const { default: factory } = await import("./index.ts");
   check("index.ts 默认导出的是工厂函数", typeof factory === "function");
   if (typeof factory !== "function") process.exit(1);
@@ -226,6 +234,17 @@ async function main() {
   const ui = createUi();
   const ctx = createCtx(ui, WORK_DIR);
 
+  if (OFFLINE) {
+    const unconfigured = createUi();
+    await pi.events.get("session_start")({ reason: "startup" }, createCtx(unconfigured, WORK_DIR));
+    const warnings = unconfigured.notifications.filter((item) => item.level === "warning");
+    check(
+      "未配置 Key 时 session_start 提示一次轻量接口限制",
+      warnings.length === 1 && warnings[0].text.includes("MINERU_API_KEY") && warnings[0].text.includes("轻量接口"),
+      JSON.stringify(warnings)
+    );
+    await writeFile(process.env.MINERU_ENV_FILE, "MINERU_API_KEY=offline-test-placeholder\n");
+  }
   await pi.events.get("session_start")({ reason: "startup" }, ctx);
   check(
     "已配置 Key 时 session_start 不告警",
