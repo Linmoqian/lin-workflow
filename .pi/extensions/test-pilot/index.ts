@@ -12,11 +12,10 @@
  * 项目配置：根目录 .test-pilot.json（tasks / injectOnSuccess / defaultTimeoutMinutes），
  * 未配置时自动检测 pytest / npm test / go test / cargo test / make test。
  *
- * 作者: 云枫
- * 创建时间: 2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
-import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
@@ -121,7 +120,8 @@ export default function testPilotExtension(pi: ExtensionAPI) {
 	// ------------------------------------------------------------------
 
 	pi.registerMessageRenderer(TEST_PILOT_MESSAGE_TYPE, (message, options, theme) => {
-		const content = message.content ?? "";
+		const content = typeof message.content === "string" ? message.content
+			: message.content.flatMap(part => part.type === "text" ? [part.text] : []).join("\n");
 		const firstLine = content.split("\n")[0] ?? "";
 		const isFailure = /失败|未通过/.test(firstLine);
 		const icon = isFailure ? theme.fg("error", "✗") : theme.fg("success", "✓");
@@ -240,10 +240,10 @@ export default function testPilotExtension(pi: ExtensionAPI) {
 			"action=start 启动（可选 tasks 指定任务名子集），action=status 查询进度，action=cancel 取消队列。",
 		promptSnippet: "在后台运行验证队列（编译+测试）并在完成后自动注入结果",
 		promptGuidelines: [
-			"修改代码后用 test_pilot 在后台启动验证队列（含编译门禁），而不是用 bash 同步等待测试跑完；继续做其他检查，结果会自动注入。",
+			"需要本地复现或快速反馈时，先核对脚本和写入范围，再用 test_pilot 运行相关任务。单独核对对应提交的 CI 结果。",
 		],
 		parameters: Type.Object({
-			action: StringEnum(["start", "status", "cancel"] as const),
+			action: Type.Enum(["start", "status", "cancel"] as const, { type: "string" }),
 			tasks: Type.Optional(
 				Type.Array(Type.String(), { description: "要运行的任务名子集；省略则运行全部" }),
 			),
@@ -253,12 +253,12 @@ export default function testPilotExtension(pi: ExtensionAPI) {
 			uiCtx = ctx;
 			const q = ensureQueue();
 			if (!q) {
-				return { content: [{ type: "text", text: "错误: 会话上下文不可用" }] };
+				return { details: undefined, content: [{ type: "text", text: "错误: 会话上下文不可用" }] };
 			}
 
 			if (params.action === "cancel") {
 				const n = q.cancelAll();
-				return { content: [{ type: "text", text: n > 0 ? `已取消 ${n} 个测试任务。` : "当前没有运行中的测试。" }] };
+				return { details: undefined, content: [{ type: "text", text: n > 0 ? `已取消 ${n} 个测试任务。` : "当前没有运行中的测试。" }] };
 			}
 
 			if (params.action === "status") {
@@ -279,13 +279,14 @@ export default function testPilotExtension(pi: ExtensionAPI) {
 			// action === "start"
 			const tasks = loadTasks(ctx);
 			if (!tasks) {
-				return { content: [{ type: "text", text: "错误: 无法确定项目测试命令，请配置 .test-pilot.json" }] };
+				return { details: undefined, content: [{ type: "text", text: "错误: 无法确定项目测试命令，请配置 .test-pilot.json" }] };
 			}
 			let selected = tasks;
 			if (params.tasks && params.tasks.length > 0) {
 				const missing = params.tasks.filter((n) => !tasks.some((t) => t.name === n));
 				if (missing.length > 0) {
 					return {
+						details: undefined,
 						content: [
 							{
 								type: "text",

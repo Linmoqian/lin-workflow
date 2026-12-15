@@ -1,4 +1,4 @@
-// 使用本机 Pi 和 pi-subagents 在隔离项目中验证包发现、配置过滤与扩展注册
+// 使用项目或本机 Pi 和 pi-subagents 在隔离项目中验证包发现、配置过滤与扩展注册
 // Created on 2026-12-15
 // @author: https://github.com/Linmoqian
 import assert from 'node:assert/strict'
@@ -11,9 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const npmDirs = process.env.PATH.split(delimiter).flatMap(dir => [join(dir, 'node_modules'), resolve(dir, '../lib/node_modules')])
-const pi = process.env.PI_SDK_DIR || npmDirs.map(dir => join(dir, '@earendil-works/pi-coding-agent'))
+const localPackage = name => {
+  const dir = join(root, "node_modules", name)
+  return existsSync(join(dir, "package.json")) ? dir : undefined
+}
+const pi = process.env.PI_SDK_DIR || localPackage("@earendil-works/pi-coding-agent") || npmDirs.map(dir => join(dir, '@earendil-works/pi-coding-agent'))
   .find(dir => existsSync(join(dir, 'dist/core/resource-loader.js')))
-const sub = process.env.PI_SUBAGENTS_DIR || join(process.env.PI_CODING_AGENT_DIR || join(homedir(), '.pi/agent'), 'npm/node_modules/pi-subagents')
+const sub = process.env.PI_SUBAGENTS_DIR || localPackage("pi-subagents") || join(process.env.PI_CODING_AGENT_DIR || join(homedir(), '.pi/agent'), 'npm/node_modules/pi-subagents')
 assert(pi && existsSync(join(sub, 'src/agents/agents.js')), '请指定已安装的 PI_SDK_DIR 与 PI_SUBAGENTS_DIR，见 tools/README.md')
 const load = (dir, file) => import(pathToFileURL(join(dir, file)))
 const temp = mkdtempSync(join(tmpdir(), 'lin-pi-'))
@@ -35,7 +39,8 @@ try {
       for (const file of ['AGENTS.md', 'CLAUDE.md']) copyFileSync(join(root, file), join(cwd, file))
     }
     const args = {
-      tools: ['--extension', 'pwsh', '--extension', 'test-pilot'],
+      tools: readdirSync(join(root, '.pi/extensions'), { withFileTypes: true })
+        .filter(item => item.isDirectory()).flatMap(item => ['--extension', item.name]),
       groups: ['--group', '编程语言', '--group', '工程流程', '--skill', 'rust-dev']
     }[name] ?? [name]
     const settings = ['single', 'all'].includes(name) ? { packages: [{ source: root }] }
@@ -64,7 +69,14 @@ try {
     const { extensions, errors } = loader.getExtensions()
     assert.deepEqual(errors, [], name)
     const tools = extensions.flatMap(ext => [...ext.tools.keys()])
-    for (const tool of ['pwsh_exec', 'test_pilot']) assert.equal(tools.includes(tool), name === 'tools', tool)
+    assert.equal(extensions.length, name === 'tools' ? args.length / 2 : 0, name)
+    const expectedTools = [
+      'pwsh_exec', 'pwsh_read', 'pwsh_grep', 'pwsh_ls', 'test_pilot',
+      'context7_search_library', 'context7_get_docs', 'mineru_parse', 'mineru_query',
+      'sciverse_search_papers', 'sciverse_semantic_search', 'sciverse_read_content',
+      'sciverse_paper_relations', 'sciverse_catalog', 'sciverse_get_resource'
+    ]
+    assert.deepEqual(tools.sort(), name === 'tools' ? expectedTools.sort() : [], name)
     const found = discoverAgents(cwd, 'both', undefined, { globalNpmRoot: join(temp, 'empty') })
     const roles = found.agents.filter(a => a.source === 'package')
     assert.deepEqual(roles.map(a => a.name).sort(), ['delegate', 'oracle', 'researcher', 'reviewer', 'scout', 'worker'])

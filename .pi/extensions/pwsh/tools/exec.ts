@@ -4,8 +4,8 @@
  * 参照内置 bash 工具的写法：流式输出、超时、中止、输出截断、非零退出码报错。
  * 适合需要完整 shell 能力的场景（脚本、管道、调用外部程序）。
  *
- * 作者：云枫
- * 创建时间：2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import {
@@ -14,7 +14,7 @@ import {
   type ExtensionContext,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import type { Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 import { getElapsedMs, makeToolUpdate, renderCallCommon, renderResultCommon, runPowerShell } from "../core.js";
 import { execParamsSchema, type ExecParams, type PwshExecDetails } from "../types.js";
@@ -22,7 +22,7 @@ import { execParamsSchema, type ExecParams, type PwshExecDetails } from "../type
 /** 执行核心的截断上限文案 */
 const TRUNCATION_NOTE = `输出会被截断为末尾 ${DEFAULT_MAX_LINES} 行或 ${DEFAULT_MAX_BYTES / 1024}KB（先到先截）；截断时完整输出会保存到临时文件并在结果中给出路径。`;
 
-export function createPwshExecTool(): ToolDefinition {
+export function createPwshExecTool(): ToolDefinition<typeof execParamsSchema, PwshExecDetails | undefined> {
   return {
     name: "pwsh_exec",
     label: "pwsh_exec",

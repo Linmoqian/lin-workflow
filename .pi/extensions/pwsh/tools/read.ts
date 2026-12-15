@@ -4,12 +4,12 @@
  * 基于 Get-Content，支持 offset / limit 行号区间读取；
  * 先统计总行数便于 LLM 判断文件规模，结果保留开头（head 方向截断）。
  *
- * 作者：云枫
- * 创建时间：2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import type { ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 import { getElapsedMs, makeToolUpdate, psQuote, renderCallCommon, renderResultCommon, runPowerShell } from "../core.js";
 import { readParamsSchema, type PwshReadDetails, type ReadParams } from "../types.js";
@@ -32,7 +32,7 @@ function buildReadCommand(path: string, offset: number, limit: number | undefine
   return parts.join("\n");
 }
 
-export function createPwshReadTool(): ToolDefinition {
+export function createPwshReadTool(): ToolDefinition<typeof readParamsSchema, PwshReadDetails | undefined> {
   return {
     name: "pwsh_read",
     label: "pwsh_read",

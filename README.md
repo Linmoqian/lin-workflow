@@ -2,6 +2,10 @@
 
 我的个人 AI 工程工作流，以 Pi 为主。适用于嵌入式、机器人、具身智能、深度学习、生物信息学、全栈、Agent 和游戏开发。偏好 Python、Rust 与 TypeScript，已有项目沿用原工具链。
 
+## 维护从文档开始
+
+从[维护指南](docs/README.md)找到模块契约和验收示例。设计时关注高内聚、低耦合和强类型边界。提交后由 [Quality](.github/workflows/quality.yml) 持续检查，本地按[验证指南](tools/README.md)复现。
+
 ## 在另一个项目中使用
 
 1. 先检查目标项目已有规则。把需要的 [常驻规则](AGENTS.md) 合并到目标项目的 AGENTS.md，保留项目现有约束和局部指令。Claude Code 入口为 CLAUDE.md。不要复制本仓库的 README、TODO 或个人配置。
@@ -59,5 +63,3 @@ node tools/profile.mjs --group 编程语言 --skill backend-dev
 ## 其他安装方式
 
 [市场与安装器](marketplace/README.md) 提供完整包、跨平台复制及单技能过滤。直接安装完整包会列出全部技能，包本身不会给消费项目创建根规则、安装 pi-subagents 或启用 Git 钩子。避免在相同作用域同时复制和安装同名资源。
-
-维护本仓库请运行 `pnpm test`，安装 Pi 和 pi-subagents 后可额外运行 `pnpm test:pi`。

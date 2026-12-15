@@ -22,7 +22,9 @@ pi 全局扩展：让 Agent 真正读懂科学世界 —— 先查文献、读�
 ~/.pi/agent/extensions/sciverse/
 ├── index.ts        # 入口：注册六个工具与 /sciverse 命令
 ├── config.ts       # .env / 环境变量 / 官方 CLI 凭据读取
-├── client.ts       # 六个接口的 HTTP 客户端 + 客户端限流 + 会话缓存
+├── client.ts       # 接口与会话缓存
+├── transport.ts    # HTTP、配额、重试与错误转换
+├── tools.ts        # 工具参数、输出裁剪与渲染
 ├── types.ts        # 参数 Schema 与接口数据结构
 ├── format.ts       # 结果 → 模型可读文本
 ├── render.ts       # TUI 渲染辅助
@@ -90,8 +92,7 @@ pi 全局扩展：让 Agent 真正读懂科学世界 —— 先查文献、读�
 9. **错误路径**：未知字段 → 400「未知字段: 'no_such_field'」；无效 doc_id → 404「原文不存在」并给出排查建议；
    非法 `file_name` → 本地校验拦截，不消耗配额
 10. **配置**：Token 来源、`.env` 路径、限流/分页/字节参数读取正确；缺 Token 时给出三种配置方式的提示
-11. **类型检查**：`tsc --noEmit`（strict + 真实 pi 类型定义，含 `noUnusedLocals/Parameters`）零错误
-12. **定点验收（Attention Is All You Need）**：`title_contains` 命中 7 个版本（6 个无 doc_id，arXiv 版有）；
+11. **定点验收（Attention Is All You Need）**：`title_contains` 命中 7 个版本（6 个无 doc_id，arXiv 版有）；
     按 DOI 取元数据 + `read_content` 读出 24576 字节正文（5 次请求，`more=true`）；
     `pi -p` 端到端让模型据此回答 BLEU / 硬件 / 长度上限三问，模型读到 §5.2、§6.1、Table 2 的具体数字，
     并主动指出论文原文 41.8 与 41.0 的矛盾、以及「训练目标句长度上限」原文未披露

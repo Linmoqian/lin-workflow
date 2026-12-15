@@ -1,7 +1,7 @@
 /**
  * mineru 扩展 —— 端到端探针
  *
- * 用 jiti 复刻 pi 的扩展加载方式（createJiti + 同名 alias），加载本目录 index.ts，
+ * 用 Node.js 24 加载本目录 index.ts，
  * 用一个假的 ExtensionAPI 捕获注册结果，再真刀真枪跑一遍 MinerU 接口：
  *   1. 注册结果（工具 / 命令 / 事件）
  *   2. 渲染函数（renderCall / renderResult）不抛异常
@@ -20,23 +20,17 @@
  *       node test_mineru.mjs --offline    只跑本地用例（1、2、10、11、12），不碰接口
  * 注意：会真实消耗 MinerU 额度，全部远端用例都限制 page_ranges=1-1。
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 
 /* ------------------------------ 环境与断言 ------------------------------ */
-
-const HERE = dirname(fileURLToPath(import.meta.url));
-const PI_PACKAGE = "C:/Users/30470/miniforge3/node_modules/@earendil-works/pi-coding-agent";
-const JITI_STATIC = join(PI_PACKAGE, "node_modules/jiti/lib/jiti-static.mjs");
-const AS_FILE_URL = (path) => `file://${path.replace(/\\/g, "/")}`;
 
 const WORK_DIR = join(tmpdir(), `pi-mineru-probe-${Date.now()}`);
 const DEMO_PDF_URL = "https://cdn-mineru.openxlab.org.cn/demo/example.pdf";
@@ -66,25 +60,6 @@ async function expectThrow(name, fn, matcher) {
     const message = err instanceof Error ? err.message : String(err);
     check(name, matcher ? matcher.test(message) : true, message.slice(0, 160));
   }
-}
-
-/* ------------------------------ jiti 加载 ------------------------------ */
-
-/** 复刻 pi 的 alias 表（dist/core/extensions/loader.js 的 getAliases） */
-function buildAliases() {
-  const root = join(PI_PACKAGE, "node_modules/@earendil-works");
-  return {
-    "@earendil-works/pi-coding-agent": join(PI_PACKAGE, "dist/index.js"),
-    "@earendil-works/pi-agent-core": join(root, "pi-agent-core/dist/index.js"),
-    "@earendil-works/pi-tui": join(root, "pi-tui/dist/index.js"),
-    "@earendil-works/pi-ai": join(root, "pi-ai/dist/compat.js"),
-    typebox: join(PI_PACKAGE, "node_modules/typebox/build/index.mjs"),
-  };
-}
-
-async function createLoader() {
-  const { createJiti } = await import(AS_FILE_URL(JITI_STATIC));
-  return createJiti(import.meta.url, { moduleCache: false, alias: buildAliases() });
 }
 
 /* ------------------------------ 假的 pi 宿主 ------------------------------ */
@@ -232,8 +207,7 @@ async function main() {
   console.log(`工作目录：${WORK_DIR}`);
   console.log(`模式：${OFFLINE ? "offline（跳过真实接口）" : "full（会真实调用 MinerU）"}\n`);
 
-  const jiti = await createLoader();
-  const factory = await jiti.import(join(HERE, "index.ts"), { default: true });
+  const { default: factory } = await import("./index.ts");
   check("index.ts 默认导出的是工厂函数", typeof factory === "function");
   if (typeof factory !== "function") process.exit(1);
 
@@ -400,7 +374,7 @@ async function main() {
 
   /* ----- 11. zip 读取器 ----- */
   console.log("\n[11] zip 读取器单测");
-  const { readZipEntries } = await jiti.import(join(HERE, "zip.ts"));
+  const { readZipEntries } = await import("./zip.ts");
   const zipBuffer = buildTestZip(false);
   const entries = readZipEntries(zipBuffer, (name) => name === "full.md" || name.startsWith("images/"));
   const markdownEntry = entries.find((entry) => entry.name === "full.md");
@@ -414,8 +388,8 @@ async function main() {
 
   /* ----- 12. 结果落盘（extractDocument + saveParsedDocument） ----- */
   console.log("\n[12] 结果落盘");
-  const { extractDocument } = await jiti.import(join(HERE, "client.ts"));
-  const { saveParsedDocument } = await jiti.import(join(HERE, "output.ts"));
+  const { extractDocument } = await import("./client.ts");
+  const { saveParsedDocument } = await import("./output.ts");
   const saveDir = join(WORK_DIR, "save");
 
   const parsed = extractDocument(buildTestZip(false));

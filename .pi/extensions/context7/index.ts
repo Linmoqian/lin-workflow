@@ -11,8 +11,8 @@
  * 安装位置：~/.pi/agent/extensions/context7/（全局自动发现，可 /reload 热加载）
  * 配置：同目录 .env（见 .env.example），也可用同名进程环境变量覆盖。
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { mkdtemp, writeFile } from "node:fs/promises";
@@ -26,7 +26,7 @@ import {
   truncateHead,
 } from "@earendil-works/pi-coding-agent";
 import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 import { clampDocsTokens, ENV_FILE_CANDIDATES, loadConfig } from "./config.ts";
 import { clearDocsCache, docsCacheSize, fetchDocs, searchLibraries } from "./client.ts";
@@ -125,7 +125,7 @@ function limitLines(text: string, maxLines: number): string {
 
 /* ------------------------------ 工具：搜索库 ------------------------------ */
 
-function createSearchTool(): ToolDefinition {
+function createSearchTool(): ToolDefinition<typeof searchParamsSchema, Context7SearchDetails | undefined> {
   return {
     name: "context7_search_library",
     label: "context7_search_library",
@@ -183,7 +183,7 @@ function createSearchTool(): ToolDefinition {
 
 /* ------------------------------ 工具：拉取文档 ------------------------------ */
 
-function createDocsTool(): ToolDefinition {
+function createDocsTool(): ToolDefinition<typeof docsParamsSchema, Context7DocsDetails | undefined> {
   return {
     name: "context7_get_docs",
     label: "context7_get_docs",

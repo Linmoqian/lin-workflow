@@ -4,11 +4,11 @@
 
 | 名称 | 作用 |
 | --- | --- |
-| pwsh | PowerShell 执行、文件读取和搜索 |
+| [pwsh](pwsh/README.md) | PowerShell 执行、文件读取和搜索 |
 | [test-pilot](test-pilot/README.md) | 后台测试队列。先核对目标项目脚本的写入范围 |
 | [context7](context7/README.md) | 查询库文档 |
 | [mineru](mineru/README.md) | 文档解析，外传文件前确认授权 |
 | [sciverse](sciverse/README.md) | 文献检索和来源核验 |
-| token-stats | 会话用量统计 |
+| [token-stats](token-stats/README.md) | 会话用量统计 |
 
 涉及凭据的扩展使用各自示例配置，禁止提交私人 .env。主代理的扩展不能保证子会话可用。默认由主代理调用扩展，子代理使用基础工具和交接材料。

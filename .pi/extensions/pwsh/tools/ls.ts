@@ -4,12 +4,12 @@
  * 基于 Get-ChildItem，输出 Mode / 长度 / 修改时间 / 名称 表格，
  * 支持递归与包含隐藏项；结果保留开头（head 方向截断）。
  *
- * 作者：云枫
- * 创建时间：2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import type { ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 import { getElapsedMs, makeToolUpdate, psQuote, renderCallCommon, renderResultCommon, runPowerShell } from "../core.js";
 import { lsParamsSchema, type LsParams, type PwshLsDetails } from "../types.js";
@@ -26,7 +26,7 @@ function buildLsCommand(path: string, recursive: boolean): string {
   ].join("\n");
 }
 
-export function createPwshLsTool(): ToolDefinition {
+export function createPwshLsTool(): ToolDefinition<typeof lsParamsSchema, PwshLsDetails | undefined> {
   return {
     name: "pwsh_ls",
     label: "pwsh_ls",

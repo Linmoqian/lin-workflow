@@ -16,15 +16,19 @@ pi 全局扩展：把**读不动的文档**（扫描件 PDF、复杂版面、图
 
 ```
 ~/.pi/agent/extensions/mineru/
-├── index.ts        # 入口：注册工具与 /mineru 命令，编排「提交 → 轮询 → 落盘」
+├── index.ts        # 宿主工具、渲染和命令
+├── workflow.ts     # 解析与续查流程
+├── jobs.ts         # 文件准备、任务提交、匹配与取回
+├── poll.ts         # 轮询、取消和失败处理
+├── transport.ts    # 请求与错误转换
 ├── config.ts       # .env 解析与配置（模型 / 语言 / 轮询 / 超时 / 接口选择）
-├── client.ts       # MinerU v4 标准接口 + v1 轻量接口客户端、轮询、下载、解包
+├── client.ts       # MinerU v4 标准接口 + v1 轻量接口客户端、下载、解包
 ├── zip.ts          # 最小 ZIP 读取器（node:zlib，按需解压 + CRC 校验，零第三方依赖）
 ├── output.ts       # 结果落盘：markdown 同名避让、图片目录、图片引用改写
 ├── types.ts        # 参数 Schema（TypeBox）与结果详情类型
 ├── render.ts       # TUI 渲染（摘要 / 流式进度 / 展开预览）
-├── test_mineru.mjs # 端到端探针（jiti 复刻 pi 加载方式 + 真实接口用例）
-├── tsconfig.check.json # 仅供 tsc 类型检查（jiti 只认 tsconfig.json，不会误读）
+├── test_mineru.mjs # Node.js 离线探针与可选在线用例
+├── tsconfig.check.json # 在源码仓库中继承根类型配置
 ├── .env            # 实际配置（不入库）
 ├── .env.example    # 配置模板
 └── .gitignore
@@ -91,16 +95,7 @@ pi 全局扩展：把**读不动的文档**（扫描件 PDF、复杂版面、图
 
 ## 验证
 
-```bash
-cd ~/.pi/agent/extensions/mineru
-node test_mineru.mjs --offline   # 只跑本地用例（注册 / 渲染 / 命令 / zip / 落盘），不碰接口
-node test_mineru.mjs             # 全量：会真实调用 MinerU（限 page_ranges=1-1，约 4 次解析）
-
-# 类型检查（对齐 pi 0.84.4 的 ToolDefinition / AgentToolResult / Theme 类型）
-npx --yes --package typescript@5.9 -- tsc -p tsconfig.check.json
-```
-
-探针用 jiti 复刻 pi 的加载方式（`createJiti` + 与 pi 相同的 alias 表），断言注册结果、真实接口链路与错误路径。
+从工作流源码仓库根目录安装锁定的开发依赖，运行 `pnpm run test:mineru`。测试只使用临时目录与本地样本。在线探针会向服务提交文件并消耗额度，需另行授权。
 
 ## 已验收路径
 
@@ -114,4 +109,3 @@ npx --yes --package typescript@5.9 -- tsc -p tsconfig.check.json
   6. 错误路径：文件不存在、HTML 走轻量接口被拦截、空 id、查不到的任务
 - **真实结果包**：官方 96 页论文（20 张图）→ 20 张图全部解出到 `.assets/`，正文 0 处残留 `](images/`，带空格与括号的中文文件名转义正确（`论文%20%282024%29%20v2.assets/…`），同名重跑避让到 `.mineru.md`。
 - **真实 pi 进程冒烟**：`pi -p --model deepseek/deepseek-v4-flash "用 mineru_parse 解析 demo.pdf（只要第 1 页）…"` → 工具被正确调用，6.8s 完成，落盘 `demo.md` 并回传正文首行。
-- **类型检查**：`tsc -p tsconfig.check.json`（strict + 对齐 pi 0.84.4 的 `defineTool` / `AgentToolResult` / `Theme` 类型）无错误。

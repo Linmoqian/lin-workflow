@@ -6,3 +6,4 @@
 # Pi 扩展内的密钥文件（扩展源码本身入库，各扩展自带 .env.example）
 .pi/extensions/**/.env
 .env
+node_modules/

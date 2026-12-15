@@ -5,11 +5,12 @@
  *  - 默认一行摘要（候选数 / 文档字符数 / 缓存命中）
  *  - 展开时预览正文前若干行，并给出截断后完整输出的落盘路径
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
-import { Text, type Component, type Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import { Text, type Component } from "@earendil-works/pi-tui";
 
 /** 渲染工具调用标题行 */
 export function renderCallLine(line: string, theme: Theme): Component {

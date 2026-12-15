@@ -10,8 +10,8 @@
  *
  * 消费方：client.ts（下载 zip 后取 full.md 与 images/）。
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { crc32, inflateRawSync } from "node:zlib";
@@ -95,7 +95,6 @@ function locateDirectory(buffer: Buffer): DirectoryInfo {
 
 /** 按压缩方式还原条目内容，并校验 CRC32 */
 function readEntryData(
-  buffer: Buffer,
   name: string,
   method: number,
   flags: number,
@@ -178,7 +177,7 @@ export function readZipEntries(buffer: Buffer, filter?: (name: string) => boolea
 
     entries.push({
       name,
-      data: readEntryData(buffer, name, method, flags, expectedCrc, compressed, uncompressedSize),
+      data: readEntryData(name, method, flags, expectedCrc, compressed, uncompressedSize),
     });
   }
 

@@ -4,14 +4,14 @@
  * 基于 Get-ChildItem + Select-String，输出「路径:行号:内容」格式，
  * 支持文件通配过滤与目录递归；结果保留开头（head 方向截断）。
  *
- * 作者：云枫
- * 创建时间：2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { stat } from "node:fs/promises";
 
 import type { ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
-import type { Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 import { getElapsedMs, makeToolUpdate, psQuote, renderCallCommon, renderResultCommon, runPowerShell } from "../core.js";
 import { grepParamsSchema, type GrepParams, type PwshGrepDetails } from "../types.js";
@@ -31,7 +31,7 @@ function buildGrepCommand(pattern: string, path: string, glob: string | undefine
   ].join("\n");
 }
 
-export function createPwshGrepTool(): ToolDefinition {
+export function createPwshGrepTool(): ToolDefinition<typeof grepParamsSchema, PwshGrepDetails | undefined> {
   return {
     name: "pwsh_grep",
     label: "pwsh_grep",

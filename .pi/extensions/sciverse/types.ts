@@ -9,12 +9,11 @@
  * 接口参考：https://sciverse.space/docs/sciverse/api/agentic-search
  * 官方 SDK：https://github.com/opendatalab/Sciverse-Agent-Tools
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import type { TruncationResult } from "@earendil-works/pi-coding-agent";
-import { StringEnum } from "@earendil-works/pi-ai";
 import { Type, type Static } from "typebox";
 
 /* ------------------------------ 接口返回数据结构 ------------------------------ */
@@ -229,7 +228,7 @@ export const advancedFilterSchema = Type.Object({
       "catalog 字段名，如 doi / access_is_oa / references_unique_id（引文反查）/ language / summary_stats.h_index",
   }),
   operator: Type.Optional(
-    StringEnum(
+    Type.Enum(
       [
         "FILTER_OP_EQ",
         "FILTER_OP_NE",
@@ -244,6 +243,7 @@ export const advancedFilterSchema = Type.Object({
         "FILTER_OP_MATCH_PHRASE"
       ] as const,
       {
+        type: "string",
         description:
           "过滤操作符，默认 FILTER_OP_EQ。MATCH（分词模糊）适用于 author/keywords；MATCH_PHRASE（短语模糊）适用于期刊名；doi 用 EQ（服务端会归一化）；数值区间用 GTE+LTE 两条",
       }
@@ -255,7 +255,7 @@ export const advancedFilterSchema = Type.Object({
 /** 高级排序条目 */
 export const advancedSortSchema = Type.Object({
   field: Type.String({ description: "可排序字段名（catalog 中 sortable=true），如 cited_by_count / publication_published_year" }),
-  order: StringEnum(["SORT_ORDER_DESC", "SORT_ORDER_ASC"] as const, { description: "排序方向，默认 SORT_ORDER_DESC" }),
+  order: Type.Enum(["SORT_ORDER_DESC", "SORT_ORDER_ASC"] as const, { type: "string", description: "排序方向，默认 SORT_ORDER_DESC" }),
 });
 
 export const searchParamsSchema = Type.Object({
@@ -265,7 +265,7 @@ export const searchParamsSchema = Type.Object({
     })
   ),
   collection: Type.Optional(
-    StringEnum(["papers", "authors", "sources"] as const, {
+    Type.Enum(["papers", "authors", "sources"] as const, { type: "string",
       description:
         "检索实体，默认 papers。authors/sources 的字段集不同（先调 sciverse_catalog），且作者的便捷字段（authors/journals/year_from/subjects）只对 papers 生效，需改用 filters_advanced",
     })
@@ -286,23 +286,23 @@ export const searchParamsSchema = Type.Object({
   ),
   sort_advanced: Type.Optional(Type.Array(advancedSortSchema, { description: "高级排序逃生舱（按任意可排序字段）；与 query 互斥，传了 query 就不要再排序" })),
   sort_by_year: Type.Optional(
-    StringEnum(["auto", "desc", "asc", "none"] as const, {
+    Type.Enum(["auto", "desc", "asc", "none"] as const, { type: "string",
       description:
         "按年份排序，默认 auto（有 query 时保持相关性排序，纯过滤时按年份降序）。⚠️ 不要用 query + desc 求「相关且最新」，那会让 query 退化为命中过滤并让三个 boost 失效，改用 freshness_boost",
     })
   ),
   freshness_boost: Type.Optional(
-    StringEnum(["NONE", "MILD", "STRONG"] as const, {
+    Type.Enum(["NONE", "MILD", "STRONG"] as const, { type: "string",
       description: "新鲜度软加权（仅 query 非空且未显式排序时生效）：MILD≈近 10 年，STRONG≈近 3 年。查最新进展用它而不是排序",
     })
   ),
   impact_boost: Type.Optional(
-    StringEnum(["NONE", "MILD", "STRONG"] as const, {
+    Type.Enum(["NONE", "MILD", "STRONG"] as const, { type: "string",
       description: "影响力软加权（同上条件）：高被引文献上浮但不丢相关性。想找领域奠基石用它",
     })
   ),
   language_affinity: Type.Optional(
-    StringEnum(["NONE", "MILD", "STRONG"] as const, {
+    Type.Enum(["NONE", "MILD", "STRONG"] as const, { type: "string",
       description: "语言亲和软加权（同上条件）：非 query 语言的结果降序但不排除，中文 query 配 MILD 可提升中文文献排名",
     })
   ),
@@ -354,11 +354,11 @@ export const semanticParamsSchema = Type.Object({
   query: Type.String({ description: "自然语言问题，1-200 字最佳，如「Transformer 注意力机制如何工作？」" }),
   top_k: Type.Optional(Type.Integer({ minimum: 1, maximum: 100, description: "返回片段条数上限 1-100，默认 10；同一篇论文最多给约 3 个片段" })),
   mode: Type.Optional(
-    StringEnum(["fast", "balanced", "quality"] as const, {
+    Type.Enum(["fast", "balanced", "quality"] as const, { type: "string",
       description: "fast=纯关键词召回(~200ms)；balanced=混合检索(~600ms，默认)；quality=LLM 改写+混合(~2-4s，适合探索性长问题)",
     })
   ),
-  source_types: Type.Optional(Type.Array(StringEnum(["web", "pdf"] as const), { description: "限定原文来源类型，默认不限" })),
+  source_types: Type.Optional(Type.Array(Type.Enum(["web", "pdf"] as const, { type: "string" }), { description: "限定原文来源类型，默认不限" })),
   filters: Type.Optional(semanticFiltersSchema),
 });
 export type SemanticParams = Static<typeof semanticParamsSchema>;
@@ -387,7 +387,7 @@ export type ContentParams = Static<typeof contentParamsSchema>;
 
 export const relationsParamsSchema = Type.Object({
   unique_id: Type.String({ description: "目标论文 unique_id（如 paper:10.1038/xxx），来自 sciverse_search_papers / sciverse_semantic_search；勿传 doc_id" }),
-  relation: StringEnum(["CITATIONS", "REFERENCES", "RELATED_WORKS"] as const, {
+  relation: Type.Enum(["CITATIONS", "REFERENCES", "RELATED_WORKS"] as const, { type: "string",
     description:
       "CITATIONS=被引（谁引用了我）；REFERENCES=参考文献（我引用了谁）；RELATED_WORKS=相关工作。注意 CITATIONS 与 REFERENCES 方向相反",
   }),
@@ -400,7 +400,7 @@ export type RelationsParams = Static<typeof relationsParamsSchema>;
 
 export const catalogParamsSchema = Type.Object({
   collection: Type.Optional(
-    StringEnum(["papers", "authors", "sources"] as const, { description: "字段目录所属集合，默认 papers" })
+    Type.Enum(["papers", "authors", "sources"] as const, { type: "string", description: "字段目录所属集合，默认 papers" })
   ),
   include_sample_values: Type.Optional(
     Type.Boolean({ description: "是否返回枚举型字段的取值样本（top-20，服务端缓存 24h）。字段名不确定时建议打开" })

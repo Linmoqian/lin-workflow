@@ -1,0 +1,27 @@
+# 在独立环境复现仓库质量检查
+# Created on 2026-12-15
+# @author: https://github.com/Linmoqian
+name: Quality
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+      - name: Install pnpm
+        run: npm install --global --ignore-scripts (node -p "require('./package.json').packageManager")
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check repository
+        run: pnpm run check

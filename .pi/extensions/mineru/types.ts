@@ -7,11 +7,10 @@
  *
  * 消费方：client.ts（HTTP 客户端）、output.ts（落盘）、index.ts（工具注册与渲染）。
  *
- * 作者：云枫
- * 创建时间：2026-09-10
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
-import { StringEnum } from "@earendil-works/pi-ai";
 import { Type, type Static } from "typebox";
 import type { TruncationResult } from "@earendil-works/pi-coding-agent";
 
@@ -53,7 +52,7 @@ export const parseParamsSchema = Type.Object({
     },
   ),
   model_version: Type.Optional(
-    StringEnum(["pipeline", "vlm", "MinerU-HTML"] as const, {
+    Type.Enum(["pipeline", "vlm", "MinerU-HTML"] as const, { type: "string",
       description:
         "解析模型：vlm（默认，公式/复杂版面更准）、pipeline（更快更省额度）、MinerU-HTML（HTML 输入必须用它，会自动切换）",
     }),
@@ -79,7 +78,7 @@ export const parseParamsSchema = Type.Object({
   enable_table: Type.Optional(Type.Boolean({ description: "是否开启表格识别，默认 true" })),
   is_ocr: Type.Optional(Type.Boolean({ description: "是否强制走 OCR（扫描件/无文字层 PDF 建议开启），默认 false" })),
   api: Type.Optional(
-    StringEnum(["auto", "standard", "agent"] as const, {
+    Type.Enum(["auto", "standard", "agent"] as const, { type: "string",
       description:
         "接口选择：auto（默认，有 MINERU_API_KEY 走 standard）、standard（v4 标准接口，≤200MB/≤200 页/可批量）、agent（v1 轻量接口，免 Token，≤10MB/≤20 页且仅单文件）",
     }),

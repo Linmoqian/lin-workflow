@@ -4,8 +4,8 @@
  * 职责：spawn 测试进程、采集输出、解析内部进度百分比、超时控制、跨平台终止进程树。
  * 只负责单个进程，队列调度由 queue.ts 完成。
  *
- * 作者: 云枫
- * 创建时间: 2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { spawn, type ChildProcess } from "node:child_process";
@@ -152,7 +152,8 @@ export function spawnTestProcess(
 		settled = true;
 		clearTimeout(timer);
 
-		const output = stdout.text() + (stderr.parts.length ? "\n-- stderr --\n" + stderr.text() : "");
+		const errors = stderr.text();
+		const output = stdout.text() + (errors ? "\n-- stderr --\n" + errors : "");
 		const logName = `test-pilot-${config.name.replace(/[^\w.-]+/g, "_")}-${startedAt}.log`;
 		const fullLogPath = join(tmpdir(), logName);
 		try {

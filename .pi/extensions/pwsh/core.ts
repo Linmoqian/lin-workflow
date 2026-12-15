@@ -12,8 +12,8 @@
  *
  * 消费方：tools/ 下四个工具（pwsh_exec / pwsh_ls / pwsh_read / pwsh_grep）。
  *
- * 作者：云枫
- * 创建时间：2026-09-07
+ * Created on 2026-12-15
+ * @author: https://github.com/Linmoqian
  */
 
 import { createWriteStream, type WriteStream } from "node:fs";
@@ -31,7 +31,8 @@ import {
   type ExtensionContext,
   type TruncationResult,
 } from "@earendil-works/pi-coding-agent";
-import { Text, type Component, type Theme } from "@earendil-works/pi-tui";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import { Text, type Component } from "@earendil-works/pi-tui";
 
 import { TEMP_FILE_PREFIX } from "./types.js";
 
@@ -179,7 +180,7 @@ export function psQuote(value: string): string {
  * （text 文本）→ { content: [{ type: "text", text }], details: undefined }
  */
 export function makeToolUpdate(
-  onUpdate: ((message: { content: Array<{ type: string; text?: string }>; details?: unknown }) => void) | undefined,
+  onUpdate: ((message: { content: Array<{ type: "text"; text: string }>; details: undefined }) => void) | undefined,
 ): (text: string) => void {
   return (text) => onUpdate?.({ content: [{ type: "text", text }], details: undefined });
 }
