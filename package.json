@@ -12,11 +12,18 @@
     "build": "pwsh -NoProfile -File marketplace/generate.ps1",
     "test": "pwsh -NoProfile -File tools/check-skills.ps1",
     "skills:install": "pwsh -NoProfile -File marketplace/install.ps1",
-    "agents:install": "pwsh -NoProfile -File marketplace/install.ps1 -Agents"
+    "agents:install": "pwsh -NoProfile -File marketplace/install.ps1 -Agents",
+    "profile": "node tools/profile.mjs",
+    "test:pi": "node tools/check-pi.mjs"
   },
   "pi": {
     "skills": [
       ".pi/skills"
-    ]
+    ],
+    "subagents": {
+      "agents": [
+        "./.pi/agents"
+      ]
+    }
   }
 }

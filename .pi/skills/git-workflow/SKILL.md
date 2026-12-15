@@ -1,7 +1,7 @@
 ---
 name: git-workflow
 description: >-
-  Git 工作流规范：工作区保护、精准暂存、提交前条件、中文 Conventional Commits 提交信息、本地提交与推送边界、.githooks 钩子启用。创建提交、处理暂存区或执行 Git 操作前加载。
+  精确暂存、创建提交、处理分支或推送时使用。普通只读状态查询无需加载。
 ---
 
 # Git 工作流规范
@@ -27,13 +27,13 @@ description: >-
 
 1. 改动范围与任务一致，没有混入无关文件。
 2. 相关格式化、静态检查、测试和构建已通过；无法运行的检查已明确记录原因。
-3. `TODO.md` 已按项目要求更新：完成项标记完成，不删除历史事项。
+3. 项目采用 TODO 且允许写入时，只更新相关完成项，保留历史。
 4. 已复查 `git diff --cached`，确认没有密钥、令牌、个人信息或调试残留。
 
 ## 提交信息
 
-- 遵循 Conventional Commits：`<type>(<scope>): <description>`；描述可使用中文或英文。
-- 提交信息只使用一行，用一句话高度概括本次提交的唯一目的；选择项目协作语境中最清晰的语言，不使用笼统表述。
+- 遵循 Conventional Commits：`<type>(<scope>): <description>`；使用中文描述。
+- 提交信息只使用一行，用一句话高度概括本次提交的唯一目的；不使用笼统表述。
 - 常用类型包括 `feat`、`fix`、`docs`、`refactor`、`test`、`build`、`ci` 和 `chore`。
 - 提交信息不得提及 AI、自动生成或模型身份。
 
@@ -42,7 +42,6 @@ description: >-
 ```text
 docs(development): 补充 Git 工作流规范
 fix(window): 修复无边框窗口拖拽失效
-docs(i18n): update contribution guidelines
 ```
 
 ## 本地提交与推送边界
@@ -55,15 +54,4 @@ docs(i18n): update contribution guidelines
 
 ## Git 提交钩子
 
-- 项目钩子位于 `.githooks/`，包含：
-  - `pre-commit`：检查暂存区空白错误、疑似敏感文件，以及 `AGENTS.md` 与 `CLAUDE.md` 的一致性。
-  - `commit-msg`：检查 Conventional Commits、单行一句话描述和禁止的 AI 生成字样。
-- 克隆仓库后，在 PowerShell 中运行：
-
-```powershell
-& .\.githooks\setup.ps1
-```
-
-- 启用脚本只修改当前仓库的 `core.hooksPath`，不会修改全局 Git 配置；提交前必须确认 `git config --local --get core.hooksPath` 返回 `.githooks`。
-- 钩子失败时必须修复问题后重新提交；除工程师明确授权的紧急情况外，禁止使用 `git commit --no-verify` 绕过检查。
-- 钩子只能阻止可机械判定的错误，不能替代代码 Review、测试、构建和人工安全判断。
+按目标项目已有钩子执行检查。使用本仓库钩子时，先核对 `git config --get core.hooksPath`，仅在需要时通过 `.githooks/setup.ps1` 为当前仓库启用。不得擅自替换其他项目的钩子。失败时修复后再提交，未经明确授权不绕过检查。

@@ -1,27 +1,47 @@
-# 说明
+# lin-workflow
 
-本人的工程经验汇总
+我的个人 AI 工程工作流，以 Pi 为主。适用于嵌入式、机器人、具身智能、深度学习、生物信息学、全栈、Agent 和游戏开发。偏好 Python、Rust 与 TypeScript，已有项目沿用原工具链。
 
-# 本人背景
+## 在另一个项目中使用
 
-生物学、全栈开发、具身智能、计算机视觉
+1. 先检查目标项目已有规则。把需要的 [常驻规则](AGENTS.md) 合并到目标项目的 AGENTS.md，保留项目现有约束和局部指令。Claude Code 入口为 CLAUDE.md。不要复制本仓库的 README、TODO 或个人配置。
+2. 在本仓库执行下面任意一条命令。把输出中的本地包条目合并到目标项目的 `.pi/settings.json`，保留其他字段。同一份包只配置一次。配置里有本机路径，勿提交。
+3. 在信任目标项目之后重新加载 Pi。需要子代理时另行使用 `pi-subagents`，核对角色来源和工具。普通任务由主代理直接执行。
 
-# 仓库用法
+```sh
+node tools/profile.mjs
+node tools/profile.mjs robotics --skill rust-dev
+node tools/profile.mjs fullstack agent --extension pwsh
+```
 
-以下为提示词：
+这些命令仅输出 JSON。第一条只启用 git-workflow、verification、code-review 和 subagents。可以叠加多个项目方向，使用 `--skill` 添加专题，使用 `--extension` 选择本地工具。两种参数均可重复。
 
-"使用Git 拉取 https://github.com/Linmoqian/lin-workflow ，然后将其工程规范接入到本项目中，合并而非替换，README和TODO不纳入；其中 .pi/skills/ 下的 Skill 需复制到对应agent的技能加载目录（如Codex 为 .agents/skills/，Claude Code 为 .claude/skills/，dsh为 .dsh/skills/），否则skill不会被作为项目skill被加载"
+| 方向 | 参数 | 在基础技能上补充的能力 |
+| --- | --- | --- |
+| 嵌入式 | `embedded` | 固件、C++、CMake、设备安全 |
+| 机器人 | `robotics` | 机器人、单位与坐标、仿真、系统安全 |
+| 具身智能 | `embodied` | 机器人、数据、模型、Python、仿真与安全 |
+| 深度学习 | `ml` | 数据实验、模型与 Python |
+| 生物信息学 | `bioinfo` | 科研流程、数据管理、Python、外部资料工具 |
+| 全栈 | `fullstack` | TypeScript、前端、接口与依赖 |
+| Agent 开发 | `agent` | Agent 产品、TypeScript、运行日志 |
+| 游戏 | `game` | 玩法与游戏验证，另按引擎选择语言 |
 
-# 项目看板
+## 各层如何协作
 
-overview/README.md 仅为示例，实际项目看板请在项目根目录下的 `.overview/*.json` 中查看。
+| 层 | 职责与入口 |
+| --- | --- |
+| Rules | [AGENTS.md](AGENTS.md) 保留身份、授权、工作区保护和验收底线。[CLAUDE.md](CLAUDE.md) 是兼容入口。 |
+| Pi 主代理 | 识别任务和风险，选择当前需要的技能，必要时交接独立任务，核对证据并交付。 |
+| Skills | [技能目录](.pi/skills/) 提供按需读取的专业流程。项目预设控制目录可见范围，保留包内参考文件。 |
+| Subagents | [角色定义](.pi/agents/) 默认向主代理介绍 scout、worker、reviewer。oracle、researcher、delegate 可按需指定。 |
+| Extensions | [扩展入口](.pi/extensions/README.md) 提供实际工具。项目预设默认不额外启用本包扩展。在本源码仓库中，Pi 可自动发现受信任的 .pi/extensions。 |
+| Checks / Hooks | [仓库自检](tools/README.md) 校验角色、技能、安装与 Pi 加载。[Git 钩子](.githooks/) 在提交时检查暂存内容和提交信息。 |
 
-# 补充
+例如修改 Node.js 工具参数时，先读 typescript-dev，沿已有脚本做验证。需要独立审查时，发送基线、差异与验证结果给 reviewer。提交时再使用 git-workflow。
 
-- 仅为本人的工程经验汇总，非官方规范，非团队规范，非通用规范，请结合自身情况灵活使用
-- AGENTS和CLAUDE的内容是一致的,方便不同的工具调用
-- 因为本人喜欢用pi,所以说是.pi
+## 其他安装方式
 
-# 小tips
+[市场与安装器](marketplace/README.md) 提供完整包、跨平台复制及单技能过滤。直接安装完整包会列出全部技能，包本身不会给消费项目创建根规则、安装 pi-subagents 或启用 Git 钩子。避免在相同作用域同时复制和安装同名资源。
 
-不要到处装skills、mcp，不要看见哪个star数多就装哪个，这会造成上下文污染，影响原生的agent的工具调用，tokens消耗倍增的同时，agent本身的能力还下降了。注意给项目做减法，少即是多。
+维护本仓库请运行 `pnpm test`，安装 Pi 和 pi-subagents 后可额外运行 `pnpm test:pi`。

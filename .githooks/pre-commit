@@ -1,4 +1,7 @@
 #!/bin/sh
+# 核对暂存区差异、敏感文件名与规则入口
+# Created on 2026-12-15
+# @author: https://github.com/Linmoqian
 set -eu
 
 if ! git diff --cached --check; then
@@ -6,7 +9,7 @@ if ! git diff --cached --check; then
   exit 1
 fi
 
-forbidden_files=$(git diff --cached --name-only \
+forbidden_files=$(git -c core.quotepath=false diff --cached --diff-filter=ACMR --name-only \
   | grep -Ei '(^|/)(\.env($|\.)|.*\.(pem|key|p12|pfx)$|id_(rsa|dsa|ecdsa|ed25519)(\..*)?$|credentials(\..*)?$|secrets(\..*)?$)' \
   | grep -Eiv '(^|/)\.env\.(example|sample|template)$' || true)
 if [ -n "$forbidden_files" ]; then
@@ -15,9 +18,11 @@ if [ -n "$forbidden_files" ]; then
   exit 1
 fi
 
-if [ -f AGENTS.md ] && [ -f CLAUDE.md ] && ! cmp -s AGENTS.md CLAUDE.md; then
-  echo "[错误] AGENTS.md 与 CLAUDE.md 内容不一致。" >&2
-  exit 1
+if git cat-file -e :AGENTS.md 2>/dev/null || git cat-file -e :CLAUDE.md 2>/dev/null; then
+  if ! git diff --quiet :AGENTS.md :CLAUDE.md; then
+    echo "[错误] 暂存区 AGENTS.md 与 CLAUDE.md 缺失或内容不一致。" >&2
+    exit 1
+  fi
 fi
 
 exit 0

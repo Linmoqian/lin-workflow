@@ -1,5 +1,7 @@
 # 项目级 Pi 运行时产物（会话任务）
 .pi/tasks/
+# 本地工作流预设含机器路径
+.pi/settings.json
 
 # Pi 扩展内的密钥文件（扩展源码本身入库，各扩展自带 .env.example）
 .pi/extensions/**/.env

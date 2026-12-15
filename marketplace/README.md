@@ -1,46 +1,32 @@
-# pi 插件市场
+# 工作流市场和安装器
 
-lin-workflow 的 pi Skill 浏览与安装入口。本目录是零依赖静态交付物，可直接托管到 GitHub Pages 或任意静态服务器。
+在本仓库运行 `pnpm build` 刷新市场索引。`pnpm dev` 可预览 `/marketplace/`。页面按名称或描述搜索，完整技能名优先。单技能按钮复制包过滤配置，合并时保留已有的其他设置。
 
-## 内容
+## Pi 优先使用包
 
-| 文件 | 用途 |
-| --- | --- |
-| `generate.ps1` | 扫描 `.pi/skills/*/SKILL.md` 的 frontmatter，叠加手工分类映射，生成 `skills.json` |
-| `install.ps1` | Windows 安装器（PowerShell 7）：全平台 skill 与子代理安装，含 Codex/Claude 格式转换 |
-| `install.sh` | Linux/macOS 安装器（bash），与 install.ps1 参数同构 |
-| `skills.json` | 市场索引（生成产物，随 skill 变化重新生成后提交） |
-| `index.html` | 市场页面：搜索、分类浏览、整包安装命令与单 Skill 启用配置复制 |
+本地开发见[项目预设](../README.md)。远端更新后可用 `pi install git:github.com/Linmoqian/lin-workflow` 安装完整包。只选一个技能时，在该包的 settings 条目中使用例如 `"skills": [".pi/skills/python-dev/**"]`。过滤仅作用于这个包的技能目录。角色依赖 pi-subagents，规则和 Git 钩子由使用项目管理。
 
-## 使用
+## 复制到其他平台
 
-1. Skill 增删或描述变更后重新生成索引：`pwsh marketplace/generate.ps1`，随改动一并提交 `skills.json`。
-2. 本地预览：`python -m http.server` 后访问 `http://localhost:8000/marketplace/`（`file://` 协议无法 fetch 索引）。
+脚本需要 Node.js 20+。PowerShell 和 Bash 入口共用 [install.mjs](install.mjs)。命令可以在任意目标目录执行，指向本仓库内安装器的实际路径。
 
-## 安装（按平台）
+```sh
+pwsh marketplace/install.ps1 -List
+pwsh marketplace/install.ps1 -Target project -Skills python-dev,tauri -Agents
+bash marketplace/install.sh --target project --skills python-dev,tauri --agents
+```
 
-双脚本功能对齐：Windows 用 `pwsh marketplace/install.ps1`，Linux/macOS 用 `bash marketplace/install.sh`；`-Target`/`--target` 可逗号分隔多选。
-
-| 平台 | 命令（pwsh 版，bash 版同参数） | 安装位置 |
+| 目标 | 技能 | 带 -Agents 或 --agents 时附加 |
 | --- | --- | --- |
-| pi（包管理） | `pi install git:github.com/Linmoqian/lin-workflow` | 由 pi 管理 |
-| pi（原生） | `pwsh marketplace/install.ps1 -Target pi -Agents` | `~/.pi/agent/{skills,agents}` |
-| pi 与 Codex 共享 | `pwsh marketplace/install.ps1` | `~/.agents/skills/` |
-| Codex | `pwsh marketplace/install.ps1 -Target codex -Agents` | `~/.codex/{skills,agents}` |
-| Claude Code | `pwsh marketplace/install.ps1 -Target claude -Agents` | `~/.claude/{skills,agents}` |
-| dsh（DeepSeek Harness） | `pwsh marketplace/install.ps1 -Target dsh` | `~/.dsh/skills/` |
-| 当前项目全平台 | `pwsh marketplace/install.ps1 -Target project -Agents` | `./.agents` `./.claude` `./.dsh` skill + `./.codex` `./.claude` agents |
-| 全部用户级平台 | `pwsh marketplace/install.ps1 -Target agents,codex,claude,dsh,pi -Agents` | 各平台用户级目录 |
+| agents（默认） | ~/.agents/skills | ~/.pi/agent/agents |
+| pi | ~/.pi/agent/skills | ~/.pi/agent/agents |
+| codex | ~/.codex/skills | ~/.codex/agents 下的 TOML |
+| claude | ~/.claude/skills | ~/.claude/agents 下的 Markdown |
+| dsh | ~/.dsh/skills | 无 |
+| project | 当前目录的 .agents、.claude、.dsh 下的 skills | 当前目录的 .pi、.codex、.claude 下的 agents |
 
-按名单安装：加 `-Skills python-dev,tauri`（bash 版 `--skills`）；查看可用清单：`-List`（`--list`）。
+目标和技能都支持逗号分隔。未指定技能时复制所有技能。project 中 Pi 读取共享的 .agents/skills。单独复制时，跨技能相对引用可能指向未选的专题，需完整引用时优先使用包过滤。复制不安装扩展、覆盖项目规则或修改个人设置。
 
-### 子代理转换说明
+安装前检查全部目标文件。已有文件内容相同则跳过，不同则整批停止并列出冲突。自行合并冲突后再执行。新增文件使用排他创建，运行中遇到磁盘或权限错误时已创建的文件会保留。安装器当前仅接受 Markdown 技能资源。
 
-- **Codex**（依据 openai/codex agent-roles 源码）：`name`/`description`/`aliases`→`nickname_candidates`/`thinking`→`model_reasoning_effort`（max→xhigh）/正文→`developer_instructions`（`contact_supervisor` 改 `send_message`）；spawn 时 `agent_type=<name>` 引用。
-- **Claude Code**（依据 code.claude.com 官方文档）：`name`/`description` + 工具名映射（`read→Read`、`grep→Grep`、`find→Glob`、`ls→LS`、`bash→Bash`、`edit→Edit`、`write→Write`、`web_search→WebSearch`、`fetch_content→WebFetch`；`pwsh_exec`、`test_pilot`、`contact_supervisor` 等无对应项丢弃），`contact_supervisor` 句子改写为「在最终回复中列出需主代理决策事项」。
-- **dsh**：仅安装 skill；子代理无公开契约，跳过。
-- pi 专属字段（`tools` 白名单、`systemPromptMode`、`inheritProjectContext`、`inheritSkills`）在无对应的平台不迁移。
-
-## 分类映射
-
-`generate.ps1` 内的 `$categoryMap` 手工维护 skill 到分类的归属；新增 skill 未列入映射时归入「其他」。
+Codex 的只读角色生成只读沙箱配置，Claude 使用映射后的工具白名单。非 Pi 平台通过回复交接待决问题。角色转换无法保证目标平台的调度与 Pi 一致。

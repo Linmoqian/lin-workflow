@@ -11,7 +11,7 @@ description: >-
 
 ## 1. 启动前读取规范
 
-先读取根目录 `AGENTS.md`、`CLAUDE.md` 和 `TODO.md`。根据任务实际范围读取专题规范，不得凭记忆替代规范：
+读取目标项目实际采用的规则和任务记录，同源入口只读一次。根据任务实际范围读取专题规范，不得凭记忆替代规范：
 
 - 写作或论文交付：[写作规范](../writing/SKILL.md)，LaTeX 与 PDF 交付遵循其 references/latex.md。
 - 数据、实验或生物样本：[数据与实验规范](../data-experiment/SKILL.md)。

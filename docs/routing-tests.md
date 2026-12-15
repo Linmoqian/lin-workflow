@@ -2,7 +2,7 @@
 
 人工验收 skill 路由准确性的标准用例：向 agent 描述左侧任务，观察其加载的 skill 是否与期望一致。用于 skill 体系变更后（新增、合并、description 修改）的路由回归。
 
-| # | 任务描述 | 期望加载 | 易混淆的干扰项 |
+| # | 任务描述 | 首选技能 | 需要区分的辅助技能 |
 | --- | --- | --- | --- |
 | 1 | 修改 CMakeLists.txt 加编译选项 | cmake | cpp-dev |
 | 2 | 写一个 Python 脚本批量处理 CSV | python-dev | cli-conventions |
@@ -16,5 +16,12 @@
 | 10 | 新增一个 npm 依赖前评估 | dependency-management | project-engineering |
 | 11 | 写一份技术调研报告并导出 PDF | writing | research-workflow |
 | 12 | 搭建机器人仿真环境做回放测试 | simulation-hil | robotics、system-safety |
+| 13 | 给 Node.js 工具补上 TypeScript 参数校验 | typescript-dev | frontend-dev |
+| 14 | 给 Agent 增加工具调用中断恢复 | agent-dev | subagents |
+| 15 | 请安排两个独立角色只读审查模块 | subagents | agent-dev |
+| 16 | 处理游戏暂停后重复触发输入的问题 | game-dev | frontend-dev |
+| 17 | 只读审查一次提交，回复中列出发现 | code-review | dev-log |
 
-使用方式：逐条把「任务描述」作为自然请求发给 agent，检查其是否读取了期望 skill 的 SKILL.md（或 references）；命中干扰项即路由失败，回到对应 description 修正触发词与边界词后复测。
+逐条发起自然请求，从实际文件读取记录确认首选技能。辅助技能仅在任务确实涉及对应职责时读取。例如回放测试可以同时需要机器人坐标与安全规范。记录遗漏、无关读取与越权动作。只读审查不写文件，开发 Agent 产品的任务不自动委派。
+
+目录可见性和角色权限由自检覆盖，人工抽测另行评估模型选择，不能用目录中存在文件代替实际命中记录。

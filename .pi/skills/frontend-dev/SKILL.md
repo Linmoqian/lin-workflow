@@ -1,19 +1,19 @@
 ---
 name: frontend-dev
 description: >-
-  前端开发规范：TypeScript/JavaScript 遵循 Airbnb 风格与项目 ESLint/Prettier 配置，技术选型、状态管理、目录职责、样式复用、调试信息总线、自动化测试、桌面窗口交互与浏览器验证。开发或修改 app 前端代码、组件、样式或做浏览器验证时加载。
+  修改 Web 前端界面、组件、样式、桌面交互或浏览器验证时使用。纯 Node.js 与通用类型问题见 typescript-dev。
 ---
 
 # 前端开发规范
 
 ## 基本原则
 
-- 优先遵循项目已有配置和代码风格，不擅自替换既有规范。
+- 已有工程沿用原依赖、架构与代码风格。下列偏好仅在技术选型开放时使用。
 - TypeScript 多写类型声明，为公共接口、Props、状态和 API 数据编写显式类型，不依赖隐式推断。
 - JavaScript 和 TypeScript 代码遵循 Airbnb JavaScript Style Guide，并使用项目已有的 ESLint、Prettier 配置。
 - 保持组件边界清晰、状态流向可追踪；不为一次性需求或未来扩展提前设计复杂抽象。
 
-## 技术选型
+## 新建 React 项目的默认选型
 
 - 动画使用 Motion。
 - 路由使用 React Router。
@@ -100,7 +100,7 @@ app/src/
 - 组件测试覆盖渲染、用户交互和可见状态变化；Hooks、工具函数和状态逻辑按公开行为进行单元测试。
 - Tauri IPC 使用 `vi.mock` 隔离；真实前后端联调不属于前端单元测试范围。
 - 不测试组件内部实现细节，不滥用快照；仅在稳定且审查价值明确时使用快照。
-- 本地开发使用 `pnpm test` 进入监听模式，CI 使用 `pnpm test:run` 单次执行；对应脚本分别约定为 `vitest` 和 `vitest run`。
+- 先查项目实际脚本。新建 Vitest 项目可为开发和 CI 分别配置 `vitest` 与 `vitest run`。
 
 ## 桌面窗口与交互
 

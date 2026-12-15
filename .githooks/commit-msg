@@ -1,4 +1,7 @@
 #!/bin/sh
+# 检查中文单行提交信息
+# Created on 2026-12-15
+# @author: https://github.com/Linmoqian
 set -eu
 
 message_file=${1:-}
@@ -18,7 +21,12 @@ fi
 
 first_line=$(printf '%s\n' "$meaningful_lines" | sed -n '1p')
 if ! printf '%s\n' "$first_line" | grep -Eq '^(feat|fix|docs|refactor|test|build|ci|chore)(\([^)]{1,32}\))?: .+'; then
-  echo "[错误] 提交信息必须符合 Conventional Commits：<type>(<scope>): <一句话描述>。描述可使用中文或英文。" >&2
+  echo "[错误] 提交信息必须符合 Conventional Commits：<type>(<scope>): <一句话描述>。请使用中文描述。" >&2
+  exit 1
+fi
+
+if ! printf '%s\n' "${first_line#*: }" | node -e 'process.stdin.setEncoding("utf8"); let s = ""; process.stdin.on("data", c => s += c).on("end", () => process.exit(/\p{Script=Han}/u.test(s) ? 0 : 1))'; then
+  echo "[错误] 提交描述需要包含中文。" >&2
   exit 1
 fi
 

@@ -1,5 +1,5 @@
 # 生成 pi 插件市场的 skills.json 索引
-# Created on 2026-10-03
+# Created on 2026-12-15
 # @author: https://github.com/Linmoqian
 
 # 用法：pwsh marketplace/generate.ps1
@@ -24,6 +24,10 @@ $categoryMap = @{
     "file-organization"     = "工程流程"
     "dev-log"               = "工程流程"
     "cli-conventions"       = "工程流程"
+    "typescript-dev"        = "语言与平台"
+    "agent-dev"             = "语言与平台"
+    "game-dev"              = "语言与平台"
+    "embedded-dev"          = "语言与平台"
     "python-dev"            = "语言与平台"
     "rust-dev"              = "语言与平台"
     "cpp-dev"               = "语言与平台"

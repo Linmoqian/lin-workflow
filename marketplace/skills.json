@@ -1,9 +1,14 @@
 {
-  "generatedAt": "2026-10-03",
+  "generatedAt": "2026-12-15",
   "source": "https://github.com/Linmoqian/lin-workflow",
   "install": "pi install git:github.com/Linmoqian/lin-workflow",
-  "count": 34,
+  "count": 37,
   "skills": [
+    {
+      "name": "agent-dev",
+      "category": "语言与平台",
+      "description": "开发 Agent 产品、工具协议、对话状态、上下文管理、记忆或轨迹评测时使用。当前任务的角色委派见 subagents。"
+    },
     {
       "name": "api-documentation",
       "category": "质量与协作",
@@ -27,7 +32,7 @@
     {
       "name": "code-review",
       "category": "工程流程",
-      "description": "代码 Review 规范：只读边界、规范依据、Review 流程、问题与风险分级、Review 报告模板与 docs/review 按日期落盘要求。执行代码 Review 或撰写 Review 报告时加载。"
+      "description": "审查代码、提交、方案或 PR 时核对变更与证据，按严重度呈现发现。正式报告按需生成。"
     },
     {
       "name": "concurrency",
@@ -47,22 +52,22 @@
     {
       "name": "dependency-management",
       "category": "工程流程",
-      "description": "依赖管理规范：包管理器统一使用 pnpm（JavaScript/TypeScript）与 uv（Python）、不混用 npm/yarn、不顺便升级或重写锁文件、pnpm dlx 临时执行、新增依赖前评估体积维护许可证安全与兼容性。新增、升级或移除项目依赖前加载。"
+      "description": "评估、新增、升级或移除依赖时核对当前包管理器、锁文件、许可证和兼容性。"
     },
     {
       "name": "dev-log",
       "category": "工程流程",
-      "description": "开发日志习惯规范：何时记录（完成任务、做出决策、遇到问题与风险）、log 文件与 CSV 两种载体格式与选择规则（docs/logs/ 下按日 .log 或按月 .csv）、字段与类型枚举、追加写入约定、与 TODO.md 和提交信息的边界。完成阶段性工作、做出重要决策、排查问题、记录风险，或需要回顾开发过程与统计时加载；程序运行日志与终端输出见 logging-terminal。"
+      "description": "工程师明确要求记录或查询开发日志，或项目已启用开发日志流程时使用。程序运行日志见 logging-terminal。"
     },
     {
       "name": "embedded-dev",
-      "category": "其他",
+      "category": "语言与平台",
       "description": "嵌入式开发规范：裸机、RTOS、MCU、SoC、驱动、固件、Bootloader 与 BSP 的分层目录、资源与内存预算、实时性时序、中断线程任务、硬件抽象驱动、看门狗与故障恢复、掉电安全、通信协议、功耗与固件更新。涉及嵌入式目标代码时加载，并与 cpp-dev 配合使用。"
     },
     {
       "name": "external-tools",
       "category": "写作与工具",
-      "description": "外部工具与资料查询规范：Context7 CLI 两步查询库/框架文档、MinerU 解析 PDF/扫描件/Office 等复杂文档、SciVerse 学术文献检索、MarkItDown 兜底转换，以及 API Key 请求边界与结果核验要求。查询第三方库或框架用法、解析复杂文档、检索学术文献或工具提示需要密钥时加载。"
+      "description": "查询库文档、解析复杂文档或检索学术资料时，选择 Context7、MinerU、SciVerse 或备选工具。使用前核对授权和数据边界。"
     },
     {
       "name": "file-organization",
@@ -72,12 +77,17 @@
     {
       "name": "frontend-dev",
       "category": "语言与平台",
-      "description": "前端开发规范：TypeScript/JavaScript 遵循 Airbnb 风格与项目 ESLint/Prettier 配置，技术选型、状态管理、目录职责、样式复用、调试信息总线、自动化测试、桌面窗口交互与浏览器验证。开发或修改 app 前端代码、组件、样式或做浏览器验证时加载。"
+      "description": "修改 Web 前端界面、组件、样式、桌面交互或浏览器验证时使用。纯 Node.js 与通用类型问题见 typescript-dev。"
+    },
+    {
+      "name": "game-dev",
+      "category": "语言与平台",
+      "description": "开发或调试游戏玩法、输入反馈、角色动画、帧时间或存档兼容时使用。普通页面动效使用 frontend-dev。"
     },
     {
       "name": "git-workflow",
       "category": "工程流程",
-      "description": "Git 工作流规范：工作区保护、精准暂存、提交前条件、中文 Conventional Commits 提交信息、本地提交与推送边界、.githooks 钩子启用。创建提交、处理暂存区或执行 Git 操作前加载。"
+      "description": "精确暂存、创建提交、处理分支或推送时使用。普通只读状态查询无需加载。"
     },
     {
       "name": "github-wiki",
@@ -112,7 +122,7 @@
     {
       "name": "project-engineering",
       "category": "工程流程",
-      "description": "项目工程流程：规范读取路径、根目录布局、实施步骤、项目记录、决策边界、验证选择、工具兼容与提交汇报。在仓库内实施代码、配置、文档、依赖或构建改动，或需要遵循项目约束、保护工作区、维护 TODO.md、创建本地提交时加载。"
+      "description": "初始化工程、接入工作流或梳理多个模块的工程约定时使用。普通编码、验证和提交直接选择对应专题。"
     },
     {
       "name": "python-dev",
@@ -142,7 +152,7 @@
     {
       "name": "subagents",
       "category": "质量与协作",
-      "description": "子代理使用规范：可用子代理清单、推荐编排、使用边界、约束与安全、上下文与工具、验证与汇报。需要拆分并行任务、选择子代理类型或编排多代理协作时加载。"
+      "description": "在 Pi 中委派独立任务、选择角色或安排隔离审查时使用。开发 Agent 产品时查 agent-dev。"
     },
     {
       "name": "system-safety",
@@ -155,6 +165,11 @@
       "description": "Tauri v2 官方开发文档沉淀：tauri.conf.json 配置结构、命令与 IPC invoke、事件系统、窗口菜单托盘、官方插件体系、capabilities 权限与安全、构建分发与自动更新、CLI 命令。开发或调试 Tauri 桌面/移动应用、查 Tauri API 用法时加载；Rust 语言约束见 rust-dev，开发热加载见 hot-reload，前端栈选型见 frontend-dev。"
     },
     {
+      "name": "typescript-dev",
+      "category": "语言与平台",
+      "description": "修改 TypeScript 类型、Node.js 服务、CLI、共享包或 Pi 扩展时使用。只有涉及界面时再选 frontend-dev。"
+    },
+    {
       "name": "units-coordinate-time",
       "category": "研究与机器人",
       "description": "单位、坐标系与时间规范：单位约定、数值精度与特殊值、坐标系与姿态、标定与坐标变换、时间语义、时钟同步与数据对齐、接口存储日志中的数值表示、测试验证。处理传感器数值、姿态、时间戳或跨模块单位换算时加载。"
@@ -162,7 +177,7 @@
     {
       "name": "verification",
       "category": "工程流程",
-      "description": "验证规范：必须验证的改动范围、验证原则、页面验证方式、自动化验证命令、验证记录与最终汇报要求。任何可能改变程序行为、构建、依赖、配置、数据格式或界面的改动完成后加载。"
+      "description": "为行为、构建、配置、数据或界面变化选择验证方法，核实结果，说明证据边界。"
     },
     {
       "name": "windows-environment",

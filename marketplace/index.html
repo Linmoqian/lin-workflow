@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- Pi 工作流技能检索与包配置复制
+     Created on 2026-12-15
+     @author: https://github.com/Linmoqian -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -22,10 +25,13 @@
       border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
       flex-wrap: wrap;
     }
+    .install .command { display: flex; width: 100%; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .install .command span { min-width: 132px; }
+    .install .command button { margin-left: auto; }
     .install code { color: var(--accent); font-size: 0.92rem; word-break: break-all; }
     .install .count { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
     button {
-      background: var(--accent); color: #fff; border: none; border-radius: 5px;
+      background: var(--accent); color: #081423; border: none; border-radius: 5px;
       padding: 4px 12px; cursor: pointer; font-size: 0.85rem;
     }
     button:hover { opacity: 0.88; }
@@ -40,14 +46,14 @@
       font-size: 1.05rem; margin: 26px 0 12px; color: var(--accent);
       border-bottom: 1px solid var(--border); padding-bottom: 6px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
       padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
     }
     .card .name { font-family: Consolas, monospace; font-weight: 600; font-size: 0.95rem; }
     .card .desc { color: var(--muted); font-size: 0.85rem; flex: 1; }
-    .card .actions { display: flex; gap: 8px; align-items: center; }
+    .card .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .card .actions span.hint { color: var(--muted); font-size: 0.78rem; }
     #error { color: #e07a7a; margin-top: 40px; display: none; }
     footer { margin-top: 40px; color: var(--muted); font-size: 0.82rem; }
@@ -61,13 +67,13 @@
   </header>
 
   <div class="install">
-    <span style="width:100%;font-weight:600">安装（Windows 用 pwsh，Linux/macOS 用 bash，参数同构）</span>
-    <span>pi：</span><code id="cmd-pi">pi install git:github.com/Linmoqian/lin-workflow</code><button onclick="copyText('cmd-pi', this)">复制</button><br>
-    <span>pi+Codex 共享：</span><code id="cmd-agents">pwsh marketplace/install.ps1</code><button onclick="copyText('cmd-agents', this)">复制</button><br>
-    <span>Claude Code：</span><code id="cmd-claude">pwsh marketplace/install.ps1 -Target claude -Agents</code><button onclick="copyText('cmd-claude', this)">复制</button><br>
-    <span>仅 Codex：</span><code id="cmd-codex">pwsh marketplace/install.ps1 -Target codex -Agents</code><button onclick="copyText('cmd-codex', this)">复制</button><br>
-    <span>dsh：</span><code id="cmd-dsh">pwsh marketplace/install.ps1 -Target dsh</code><button onclick="copyText('cmd-dsh', this)">复制</button><br>
-    <span>当前项目全平台：</span><code id="cmd-project">pwsh marketplace/install.ps1 -Target project -Agents</code><button onclick="copyText('cmd-project', this)">复制</button>
+    <span style="width:100%;font-weight:600">安装（脚本需 Node.js，Windows 用 pwsh，Linux/macOS 用 bash）</span>
+    <div class="command"><span>pi：</span><code id="cmd-pi">pi install git:github.com/Linmoqian/lin-workflow</code><button onclick="copyText('cmd-pi', this)">复制</button></div>
+    <div class="command"><span>pi+Codex 共享：</span><code id="cmd-agents">pwsh marketplace/install.ps1</code><button onclick="copyText('cmd-agents', this)">复制</button></div>
+    <div class="command"><span>Claude Code：</span><code id="cmd-claude">pwsh marketplace/install.ps1 -Target claude -Agents</code><button onclick="copyText('cmd-claude', this)">复制</button></div>
+    <div class="command"><span>仅 Codex：</span><code id="cmd-codex">pwsh marketplace/install.ps1 -Target codex -Agents</code><button onclick="copyText('cmd-codex', this)">复制</button></div>
+    <div class="command"><span>dsh：</span><code id="cmd-dsh">pwsh marketplace/install.ps1 -Target dsh</code><button onclick="copyText('cmd-dsh', this)">复制</button></div>
+    <div class="command"><span>当前项目全平台：</span><code id="cmd-project">pwsh marketplace/install.ps1 -Target project -Agents</code><button onclick="copyText('cmd-project', this)">复制</button></div>
     <span class="count" id="count"></span>
   </div>
 
@@ -78,7 +84,7 @@
 
   <footer>
     <p>pi 安装：<code>pi install git:github.com/Linmoqian/lin-workflow</code>；Codex 安装：clone 后 <code>pwsh marketplace/install.ps1</code>（装入 ~/.agents/skills/，pi 与 Codex 共享）。</p>
-    <p>单 Skill 启用：整包安装后在 settings 的 packages 条目中使用 <code>"skills": ["+名称"]</code> 过滤；来源 <a href="https://github.com/Linmoqian/lin-workflow" target="_blank">GitHub</a>，规范以仓库为准。</p>
+    <p>单 Skill 启用：整包安装后在 settings 的 packages 条目中使用 <code>"skills": [".pi/skills/名称/**"]</code> 过滤；来源 <a href="https://github.com/Linmoqian/lin-workflow" target="_blank">GitHub</a>，规范以仓库为准。</p>
   </footer>
 
   <script>
@@ -94,7 +100,7 @@
     }
 
     function enableSnippet(name) {
-      return JSON.stringify({ packages: [{ source: "git:github.com/Linmoqian/lin-workflow", skills: ["+" + name] }] }, null, 2);
+      return JSON.stringify({ packages: [{ source: "git:github.com/Linmoqian/lin-workflow", skills: [".pi/skills/" + name + "/**"] }] }, null, 2);
     }
 
     function copyEnable(name, btn) {
@@ -108,8 +114,9 @@
     function render(filter) {
       const content = document.getElementById("content");
       const kw = filter.trim().toLowerCase();
+      const exact = allSkills.find(s => s.name === kw);
       const groups = {};
-      allSkills
+      (exact ? [exact] : allSkills)
         .filter(s => !kw || s.name.toLowerCase().includes(kw) || s.description.toLowerCase().includes(kw))
         .forEach(s => { (groups[s.category] = groups[s.category] || []).push(s); });
 
@@ -127,7 +134,7 @@
           const btn = document.createElement("button"); btn.textContent = "复制单 Skill 启用配置";
           btn.onclick = () => copyEnable(s.name, btn);
           const hint = document.createElement("span"); hint.className = "hint";
-          hint.textContent = "粘贴到 ~/.pi/agent/settings.json";
+          hint.textContent = "合并到现有 packages 配置";
           actions.append(btn, hint);
           card.append(name, desc, actions);
           grid.appendChild(card);
