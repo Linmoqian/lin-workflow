@@ -2,9 +2,16 @@
 
 我的个人 AI 工程工作流，以 Pi 为主。适用于嵌入式、机器人、具身智能、深度学习、生物信息学、全栈、Agent 和游戏开发。偏好 Python、Rust 与 TypeScript，已有项目沿用原工具链。
 
-## 维护从文档开始
+## 我的日常工作流
 
-从[维护指南](docs/README.md)找到模块契约和验收示例。设计时关注高内聚、低耦合和强类型边界。提交后由 [Quality](.github/workflows/quality.yml) 持续检查，本地按[验证指南](tools/README.md)复现。
+**我用文档约定行为，用 CI 持续监测代码质量，用审查判断模块职责是否合理。** Pi 负责从理解需求到核对验收结果。
+
+1. 先读项目文档，给出一个能验证的输入和预期结果。
+2. 按职责设计高内聚、低耦合的模块，用强类型接口连接，避免把无关逻辑堆进上帝文件。
+3. 本地验证受影响的路径，再提交。获准推送后核对该版本的 CI，失败就复现、修复并复验。
+4. 对照原始需求审查交付。能稳定复现的问题补自动检查，跨项目经验写进对应技能。
+
+阅读[日常工作流与机器人项目示例](docs/workflow.md)，或从[维护指南](docs/README.md)查找本仓库的模块和验证入口。
 
 ## 在另一个项目中使用
 
@@ -52,13 +59,13 @@ node tools/profile.mjs --group 编程语言 --skill backend-dev
 | 层 | 职责与入口 |
 | --- | --- |
 | Rules | [AGENTS.md](AGENTS.md) 保留身份、授权、工作区保护和验收底线。[CLAUDE.md](CLAUDE.md) 是兼容入口。 |
+| Docs | 项目 README 引导到设计、模块契约和验收示例。行为改变时同步更新对应说明。 |
 | Pi 主代理 | 识别任务和风险，选择当前需要的技能，必要时交接独立任务，核对证据并交付。 |
 | Skills | [技能目录](.pi/skills/) 提供按需读取的专业流程。项目预设控制目录可见范围，保留包内参考文件。 |
 | Subagents | [角色定义](.pi/agents/) 默认向主代理介绍 scout、worker、reviewer。oracle、researcher、delegate 可按需指定。 |
 | Extensions | [扩展入口](.pi/extensions/README.md) 提供实际工具。项目预设默认不额外启用本包扩展。在本源码仓库中，Pi 可自动发现受信任的 .pi/extensions。 |
-| Checks / Hooks | [仓库自检](tools/README.md) 校验角色、技能、安装与 Pi 加载。[Git 钩子](.githooks/) 在提交时检查暂存内容和提交信息。 |
-
-例如修改 Node.js 工具参数时，先读 typescript-dev，沿已有脚本做验证。需要独立审查时，发送基线、差异与验证结果给 reviewer。提交时再使用 git-workflow。
+| CI 与本地检查 | [Quality](.github/workflows/quality.yml) 持续检查仓库质量。[本地命令](tools/README.md)用于快速复现，[Git 钩子](.githooks/)提供提交前反馈。 |
+| Review | 对照验收示例，检查业务正确性、模块职责和 CI 未覆盖的风险。 |
 
 ## 其他安装方式
 

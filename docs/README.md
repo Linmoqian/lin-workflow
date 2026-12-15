@@ -1,6 +1,6 @@
 # 工作流维护指南
 
-[使用工作流](../README.md) · [扩展目录](../.pi/extensions/README.md) · [本地验证](../tools/README.md) · [CI 定义](../.github/workflows/quality.yml)
+[日常工作流](workflow.md) · [接入项目](../README.md) · [扩展目录](../.pi/extensions/README.md) · [本地验证](../tools/README.md) · [CI 定义](../.github/workflows/quality.yml)
 
 ## 从要改变的行为开始
 
