@@ -20,6 +20,14 @@ assert.equal(read(join(root, 'AGENTS.md')), read(join(root, 'CLAUDE.md')), '请�
 assert.deepEqual(manifest.pi.skills, ['.pi/skills'])
 assert.deepEqual(index.skills.map(s => s.name).sort(), names, '请更新市场索引')
 assert.equal(index.count, names.length)
+const groups = json('.pi/skill-groups.json')
+assert.deepEqual(Object.keys(groups), ['工程流程', '编程语言', '专业领域', '专项能力'])
+const classified = Object.entries(groups).flatMap(([category, members]) => {
+  assert(Array.isArray(members) && members.length, category + ' 需要非空技能列表')
+  return members.map(name => ({ name, category }))
+})
+assert.deepEqual(classified.map(s => s.name).sort(), names, '请确保每个技能恰好归入一类')
+assert.deepEqual(index.skills.map(({ name, category }) => ({ name, category })), classified, '分类变化后请重建市场索引')
 
 function metadata(file) {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(read(file))

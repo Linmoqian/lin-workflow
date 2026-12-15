@@ -36,8 +36,15 @@
     }
     button:hover { opacity: 0.88; }
     button.copied { background: var(--ok); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters button {
+      background: var(--panel); color: var(--text); padding: 7px 12px;
+      border: 1px solid var(--border); border-radius: 6px;
+    }
+    .filters button:hover, .filters button[aria-pressed="true"] { border-color: var(--accent); }
+    .filters button[aria-pressed="true"] { background: #142c47; color: #aed5ff; }
     .search {
-      width: 100%; margin: 16px 0 24px; padding: 10px 14px; font-size: 0.95rem;
+      width: 100%; margin: 16px 0 12px; padding: 10px 14px; font-size: 0.95rem;
       background: var(--panel); color: var(--text);
       border: 1px solid var(--border); border-radius: 8px; outline: none;
     }
@@ -77,7 +84,8 @@
     <span class="count" id="count"></span>
   </div>
 
-  <input class="search" id="search" type="search" placeholder="搜索 Skill 名称或描述…">
+  <input class="search" id="search" type="search" aria-label="搜索技能" placeholder="搜索 Skill 名称或描述…">
+  <div class="filters" id="filters" role="group" aria-label="技能分类"></div>
 
   <div id="content"></div>
   <div id="error">加载 skills.json 失败：请通过 HTTP 访问（如 <code>python -m http.server</code>）或先运行 <code>marketplace/generate.ps1</code> 生成索引。</div>
@@ -89,6 +97,25 @@
 
   <script>
     let allSkills = [];
+    let selectedCategory = "";
+    const search = document.getElementById("search");
+
+    function showCategories() {
+      const filters = document.getElementById("filters");
+      const counts = new Map([["", allSkills.length]]);
+      for (const { category } of allSkills) counts.set(category, (counts.get(category) || 0) + 1);
+      for (const [category, count] of counts) {
+        const button = document.createElement("button");
+        button.textContent = (category || "全部") + " · " + count;
+        button.setAttribute("aria-pressed", String(category === selectedCategory));
+        button.onclick = () => {
+          selectedCategory = category;
+          for (const item of filters.children) item.setAttribute("aria-pressed", String(item === button));
+          render(search.value);
+        };
+        filters.appendChild(button);
+      }
+    }
 
     function copyText(id, btn) {
       const text = document.getElementById(id).textContent;
@@ -114,13 +141,14 @@
     function render(filter) {
       const content = document.getElementById("content");
       const kw = filter.trim().toLowerCase();
-      const exact = allSkills.find(s => s.name === kw);
+      const visible = selectedCategory ? allSkills.filter(s => s.category === selectedCategory) : allSkills;
+      const exact = visible.find(s => s.name === kw);
       const groups = {};
-      (exact ? [exact] : allSkills)
+      (exact ? [exact] : visible)
         .filter(s => !kw || s.name.toLowerCase().includes(kw) || s.description.toLowerCase().includes(kw))
         .forEach(s => { (groups[s.category] = groups[s.category] || []).push(s); });
 
-      content.innerHTML = "";
+      content.textContent = Object.keys(groups).length ? "" : "当前分类没有匹配的技能，请切换分类或修改搜索词。";
       for (const [cat, list] of Object.entries(groups)) {
         const h = document.createElement("h2");
         h.className = "category"; h.textContent = cat + "（" + list.length + "）";
@@ -147,12 +175,13 @@
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         allSkills = data.skills;
+        showCategories();
         document.getElementById("count").textContent = data.count + " 个 Skill · 索引生成于 " + data.generatedAt;
         render("");
       })
       .catch(() => { document.getElementById("error").style.display = "block"; });
 
-    document.getElementById("search").addEventListener("input", e => render(e.target.value));
+    search.addEventListener("input", e => render(e.target.value));
   </script>
 </body>
 </html>

@@ -1,0 +1,50 @@
+{
+  "工程流程": [
+    "git-workflow",
+    "verification",
+    "code-review",
+    "subagents",
+    "dependency-management",
+    "project-engineering",
+    "file-organization",
+    "github-workflow",
+    "github-wiki",
+    "dev-log"
+  ],
+  "编程语言": [
+    "python-dev",
+    "rust-dev",
+    "typescript-dev",
+    "cpp-dev"
+  ],
+  "专业领域": [
+    "embedded-dev",
+    "robotics",
+    "embodied-ai",
+    "ml-dev",
+    "bioinformatics",
+    "frontend-dev",
+    "backend-dev",
+    "agent-dev",
+    "game-dev",
+    "harmonyos-dev"
+  ],
+  "专项能力": [
+    "system-safety",
+    "simulation-hil",
+    "units-coordinate-time",
+    "data-experiment",
+    "research-workflow",
+    "concurrency",
+    "logging-terminal",
+    "api-documentation",
+    "writing",
+    "tauri",
+    "cmake",
+    "cli-conventions",
+    "code-comments",
+    "external-tools",
+    "hot-reload",
+    "windows-environment"
+  ]
+}

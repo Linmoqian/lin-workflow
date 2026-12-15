@@ -4,7 +4,7 @@
 
 # 用法：pwsh marketplace/generate.ps1
 # 扫描 .pi/skills/*/SKILL.md 的 frontmatter（name、description），
-# 叠加手工分类映射，输出 marketplace/skills.json 供 index.html 渲染。
+# 按 .pi/skill-groups.json 的顺序分组，输出 marketplace/skills.json 供 index.html 渲染。
 
 $ErrorActionPreference = "Stop"
 
@@ -12,57 +12,25 @@ $repoRoot = Split-Path $PSScriptRoot -Parent
 $skillsDir = Join-Path $repoRoot ".pi/skills"
 $outFile = Join-Path $PSScriptRoot "skills.json"
 
-# 手工分类映射：skill 名 -> 分类；未列出的归入「其他」
-$categoryMap = @{
-    "project-engineering"   = "工程流程"
-    "verification"          = "工程流程"
-    "code-review"           = "工程流程"
-    "git-workflow"          = "工程流程"
-    "github-workflow"       = "工程流程"
-    "github-wiki"           = "工程流程"
-    "dependency-management" = "工程流程"
-    "file-organization"     = "工程流程"
-    "dev-log"               = "工程流程"
-    "cli-conventions"       = "工程流程"
-    "typescript-dev"        = "语言与平台"
-    "agent-dev"             = "语言与平台"
-    "game-dev"              = "语言与平台"
-    "embedded-dev"          = "语言与平台"
-    "python-dev"            = "语言与平台"
-    "rust-dev"              = "语言与平台"
-    "cpp-dev"               = "语言与平台"
-    "frontend-dev"          = "语言与平台"
-    "harmonyos-dev"         = "语言与平台"
-    "tauri"                 = "语言与平台"
-    "cmake"                 = "语言与平台"
-    "hot-reload"            = "语言与平台"
-    "concurrency"           = "质量与协作"
-    "code-comments"         = "质量与协作"
-    "logging-terminal"      = "质量与协作"
-    "api-documentation"     = "质量与协作"
-    "subagents"             = "质量与协作"
-    "research-workflow"     = "研究与机器人"
-    "data-experiment"       = "研究与机器人"
-    "ml-dev"                = "研究与机器人"
-    "robotics"              = "研究与机器人"
-    "simulation-hil"        = "研究与机器人"
-    "system-safety"         = "研究与机器人"
-    "units-coordinate-time" = "研究与机器人"
-    "writing"               = "写作与工具"
-    "external-tools"        = "写作与工具"
-    "windows-environment"   = "写作与工具"
+$groups = Get-Content -LiteralPath (Join-Path $repoRoot ".pi/skill-groups.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$categoryMap = [ordered]@{}
+foreach ($group in $groups.PSObject.Properties) {
+    foreach ($name in $group.Value) {
+        if ($categoryMap.Contains($name)) { throw "$name 重复分类，请只保留一个所属分组" }
+        $categoryMap[$name] = $group.Name
+    }
 }
+$directories = @(Get-ChildItem $skillsDir -Directory | Select-Object -ExpandProperty Name)
+$diff = Compare-Object -ReferenceObject $directories -DifferenceObject @($categoryMap.Keys) -CaseSensitive
+if ($diff) { throw "技能分类与目录不一致，请检查 .pi/skill-groups.json 中的 $($diff.InputObject -join ', ')" }
 
-$skills = @()
-Get-ChildItem $skillsDir -Directory | Sort-Object Name | ForEach-Object {
-    $skillFile = Join-Path $_.FullName "SKILL.md"
-    if (-not (Test-Path $skillFile)) { return }
-
-    $lines = Get-Content $skillFile -Encoding UTF8
-    if ($lines[0] -ne "---") { return }
+$skills = foreach ($folder in $categoryMap.Keys) {
+    $skillFile = Join-Path $skillsDir "$folder/SKILL.md"
+    $lines = Get-Content -LiteralPath $skillFile -Encoding UTF8
+    if ($lines[0] -ne "---") { throw "$skillFile 缺少 frontmatter" }
 
     # 解析 frontmatter：name 直接取值；description 为 >- 折行标量，逐行拼接
-    $name = $_.Name
+    $name = ""
     $desc = ""
     $inDesc = $false
     for ($i = 1; $i -lt $lines.Count; $i++) {
@@ -80,10 +48,10 @@ Get-ChildItem $skillsDir -Directory | Sort-Object Name | ForEach-Object {
     }
     $desc = $desc.Trim()
 
-    $category = if ($categoryMap.ContainsKey($name)) { $categoryMap[$name] } else { "其他" }
-    $skills += [ordered]@{
+    if ($name -cne $folder -or !$desc) { throw "$skillFile 名称与目录不符或缺少描述" }
+    [ordered]@{
         name        = $name
-        category    = $category
+        category    = $categoryMap[$name]
         description = $desc
     }
 }

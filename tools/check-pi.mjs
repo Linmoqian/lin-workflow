@@ -26,14 +26,18 @@ try {
   const { discoverAgents } = await load(sub, 'src/agents/agents.js')
   const { evaluateChildToolDiagnostic } = await load(sub, 'src/runs/shared/child-runtime-config.js')
   const core = ['code-review', 'git-workflow', 'subagents', 'verification']
-  const cases = ['core', 'embedded', 'robotics', 'embodied', 'ml', 'bioinfo', 'fullstack', 'agent', 'game', 'all', 'single', 'tools']
+  const domains = { embodied: 'embodied-ai', bioinfo: 'bioinformatics', fullstack: 'backend-dev' }
+  const cases = ['core', 'embedded', 'robotics', 'embodied', 'ml', 'bioinfo', 'fullstack', 'agent', 'game', 'all', 'single', 'tools', 'groups']
   for (const name of cases) {
     const cwd = join(temp, name)
     mkdirSync(join(cwd, '.pi'), { recursive: true })
     if (name === 'core') {
       for (const file of ['AGENTS.md', 'CLAUDE.md']) copyFileSync(join(root, file), join(cwd, file))
     }
-    const args = name === 'tools' ? ['--extension', 'pwsh', '--extension', 'test-pilot'] : [name]
+    const args = {
+      tools: ['--extension', 'pwsh', '--extension', 'test-pilot'],
+      groups: ['--group', '编程语言', '--group', '工程流程', '--skill', 'rust-dev']
+    }[name] ?? [name]
     const settings = ['single', 'all'].includes(name) ? { packages: [{ source: root }] }
       : JSON.parse(execFileSync(process.execPath, [join(root, 'tools/profile.mjs'), ...args], { encoding: 'utf8' }))
     if (name === 'single') settings.packages[0].skills = ['.pi/skills/python-dev/**']
@@ -49,6 +53,13 @@ try {
     const wanted = settings.packages[0].skills?.map(glob => glob.split('/')[2]) ?? readdirSync(join(root, '.pi/skills'))
     assert.deepEqual(actual, wanted.sort(), name)
     if (name === 'core') assert.deepEqual(actual, core)
+    if (domains[name]) assert(actual.includes(domains[name]), name + ' 缺少领域技能')
+    if (name === 'groups') {
+      for (const skill of [...core, 'dependency-management', 'cpp-dev', 'rust-dev', 'typescript-dev', 'python-dev']) {
+        assert(actual.includes(skill), '跨分类组合缺少 ' + skill)
+      }
+      assert(!actual.includes('frontend-dev') && !actual.includes('tauri'))
+    }
     if (name === 'single') assert.deepEqual(actual, ['python-dev'])
     const { extensions, errors } = loader.getExtensions()
     assert.deepEqual(errors, [], name)

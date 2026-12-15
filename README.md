@@ -12,18 +12,34 @@
 node tools/profile.mjs
 node tools/profile.mjs robotics --skill rust-dev
 node tools/profile.mjs fullstack agent --extension pwsh
+node tools/profile.mjs --group 编程语言 --skill backend-dev
 ```
 
-这些命令仅输出 JSON。第一条只启用 git-workflow、verification、code-review 和 subagents。可以叠加多个项目方向，使用 `--skill` 添加专题，使用 `--extension` 选择本地工具。两种参数均可重复。
+这些命令仅输出 JSON。第一条只启用 git-workflow、verification、code-review 和 subagents。可以在这四项基础上叠加项目方向，使用 `--group` 添加整类技能、`--skill` 添加单个技能、`--extension` 选择本地工具。参数均可重复，同名资源只保留一次。
+
+## 四类技能
+
+| 分类 | 选择依据 | 示例 |
+| --- | --- | --- |
+| 工程流程 | 当前要完成的工程步骤 | git-workflow、verification、code-review、subagents、dependency-management |
+| 编程语言 | 本次实际修改的语言 | python-dev、rust-dev、typescript-dev、cpp-dev |
+| 专业领域 | 项目的业务和技术问题 | robotics、embodied-ai、bioinformatics、backend-dev、game-dev |
+| 专项能力 | 可跨项目复用的工具或方法 | system-safety、simulation-hil、concurrency、tauri、cmake |
+
+[分类清单](.pi/skill-groups.json) 为每项技能指定唯一归属。技能仍放在 `.pi/skills/<名称>/`，保留原有包过滤路径与相对引用。
+
+## 项目预设
+
+预设按任务从四类中组合技能。例如，具身智能预设会同时使用策略评估、Python、仿真和安全专题。
 
 | 方向 | 参数 | 在基础技能上补充的能力 |
 | --- | --- | --- |
 | 嵌入式 | `embedded` | 固件、C++、CMake、设备安全 |
 | 机器人 | `robotics` | 机器人、单位与坐标、仿真、系统安全 |
-| 具身智能 | `embodied` | 机器人、数据、模型、Python、仿真与安全 |
+| 具身智能 | `embodied` | 策略评估、机器人、数据、模型、Python、仿真与安全 |
 | 深度学习 | `ml` | 数据实验、模型与 Python |
-| 生物信息学 | `bioinfo` | 科研流程、数据管理、Python、外部资料工具 |
-| 全栈 | `fullstack` | TypeScript、前端、接口与依赖 |
+| 生物信息学 | `bioinfo` | 标识符与注释溯源、科研流程、数据管理、Python、外部资料工具 |
+| 全栈 | `fullstack` | TypeScript、前端、后端、接口与依赖 |
 | Agent 开发 | `agent` | Agent 产品、TypeScript、运行日志 |
 | 游戏 | `game` | 新游戏默认使用 Godot + GDScript，已有项目沿用原引擎和脚本语言 |
 

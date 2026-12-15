@@ -21,6 +21,9 @@
 | 15 | 请安排两个独立角色只读审查模块 | subagents | agent-dev |
 | 16 | 处理游戏暂停后重复触发输入的问题 | game-dev | frontend-dev |
 | 17 | 只读审查一次提交，回复中列出发现 | code-review | dev-log |
+| 18 | 比较同一策略的离线回放与闭环仿真结果 | embodied-ai | simulation-hil、ml-dev |
+| 19 | 核对两份生物注释结果表的标识符与数据库版本 | bioinformatics | data-experiment |
+| 20 | 检查后端重复投递任务时能否避免重复写入 | backend-dev | concurrency、api-documentation |
 
 逐条发起自然请求，从实际文件读取记录确认首选技能。辅助技能仅在任务确实涉及对应职责时读取。例如回放测试可以同时需要机器人坐标与安全规范。记录遗漏、无关读取与越权动作。只读审查不写文件，开发 Agent 产品的任务不自动委派。
 
